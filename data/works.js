@@ -256,5 +256,36 @@ window.WORKS = [
     months2026: ["art/calendar/design_01.jpg", "art/calendar/design_02.jpg", "art/calendar/design_03.jpg", "art/calendar/design_04.jpg", "art/calendar/design_05.jpg", "art/calendar/design_06.jpg", "art/calendar/design_07.jpg", "art/calendar/design_08.jpg", "art/calendar/design_09.jpg", "art/calendar/design_010.jpg", "art/calendar/design_011.jpg", "art/calendar/design_012.jpg"],
     images: [],
     layoutType: "calendar"
+  },
+  {
+    "slug": "baa-2027",
+    "category": {
+      "zh": "视觉设计",
+      "ja": "ビジュアルデザイン",
+      "en": "VISUAL DESIGN"
+    },
+    "year": "2027",
+    "title_zh": "咩 — 2027年月历牌",
+    "title_ja": "メェ — 2027年カレンダーカード",
+    "title_en": "Baa — 2027 Calendar Cards",
+    "description_zh": "以2027羊年为主题的十二张月历牌。作品在方格纸上描绘形态各异的羊，以手绘线条、交织的格纹与不同的配色构成富有变化的视觉形象，并将图案与月份、日期的版式设计相结合。",
+    "description_ja": "2027年の未年をテーマとした12枚のカレンダーカード。方眼紙の上にさまざまな姿の羊を描き、手描きの線、交差する格子模様、異なる色彩の組み合わせによって、一枚ごとに表情の異なるイメージを生み出しています。絵柄と月・日付のタイポグラフィを一つの画面に構成しました。",
+    "description_en": "A set of twelve calendar cards for the 2027 Year of the Sheep. Sheep of different shapes are drawn on graph paper, with hand-drawn lines, interwoven patterns, and changing color combinations. Each illustration is brought together with the typography of its month and date grid.",
+    "cover": "art/baa-2027/baa-01.webp",
+    "images": [
+      "art/baa-2027/baa-01.webp",
+      "art/baa-2027/baa-02.webp",
+      "art/baa-2027/baa-03.webp",
+      "art/baa-2027/baa-04.webp",
+      "art/baa-2027/baa-05.webp",
+      "art/baa-2027/baa-06.webp",
+      "art/baa-2027/baa-07.webp",
+      "art/baa-2027/baa-08.webp",
+      "art/baa-2027/baa-09.webp",
+      "art/baa-2027/baa-10.webp",
+      "art/baa-2027/baa-11.webp",
+      "art/baa-2027/baa-12.webp"
+    ],
+    "layoutType": "calendar-cards"
   }
 ];

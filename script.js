@@ -280,7 +280,7 @@
       { key: "MANGA", slugs: ["diary", "indirect-life"] },
       { key: "ILLUSTRATION", slugs: ["digital", "zen"] },
       { key: "PICTURE BOOK", slugs: ["weisheng", "jigong", "nuwa", "unseen"] },
-      { key: "VISUAL DESIGN", slugs: ["calendar"] }
+      { key: "VISUAL DESIGN", slugs: ["baa-2027", "calendar"] }
     ];
     catalog.innerHTML = groups.map(group => `<section class="catalog-group">
       <h3 class="catalog-group-title">${group.key}</h3>
@@ -326,6 +326,15 @@
         ${work.galleryGroups.map(group => `<div class="weisheng-row weisheng-${group.type}">
           ${group.images.map(src => galleryItem(src, work)).join("")}
         </div>`).join("")}
+      </section>`;
+    }
+    if (work.layoutType === "calendar-cards") {
+      return `<section class="calendar-gallery" aria-label="${escapeHtml(title(work, lang))}">
+        <div class="calendar-months">${work.images.map((src, index) => {
+          const month = `${work.year}-${String(index + 1).padStart(2, "0")}`;
+          const alt = `${title(work, lang)} — ${month}`;
+          return `<figure><button class="art-button" type="button" data-lightbox-src="${asset(src)}" aria-label="${escapeHtml(alt)}">${imageMarkup(src, alt)}</button></figure>`;
+        }).join("")}</div>
       </section>`;
     }
     if (work.layoutType === "calendar") {
