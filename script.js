@@ -74,6 +74,7 @@
   const asset = path => `${BASE}${path}`;
   const languageFromQuery = new URLSearchParams(location.search).get("lang");
   let lang = languages.includes(languageFromQuery) ? languageFromQuery : localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  let catalogFilter = "ALL";
   let heroIndex = 0;
   let heroAnimating = false;
   let heroTouchStartX = null;
@@ -249,49 +250,54 @@
     if (!selected || !catalog) return;
     renderHero();
 
-    const selectedCard = (slug, index, extended = false) => {
+    const selectedCard = (slug, index) => {
       const work = works.find(item => item.slug === slug);
-      const projectCopy = extended
-        ? `<div class="selected-project-copy">
-            <p class="work-card-meta">${slug === "mikan" ? "ANIMATION" : "MANGA / VISUAL DIARY"}</p>
-            <h3>${escapeHtml(title(work, lang))}</h3>
-            <time>${work.year}</time>
-            <p class="selected-summary">${escapeHtml(summary(work, lang))}</p>
-            <span class="selected-view">VIEW PROJECT →</span>
-          </div>`
-        : `<div class="caption-row"><div><p class="work-card-meta">${escapeHtml(work.category[lang])}</p><h3>${escapeHtml(title(work, lang))}</h3></div><time>${work.year}</time></div>`;
+      const note = summary(work, lang);
       return `<a class="selected-card selected-${slug}" href="${workHref(slug)}">
-        <figure>${imageMarkup(work.cover, title(work, lang), index === 0)}</figure>
-        ${projectCopy}
+        <figure class="art-frame">${imageMarkup(work.cover, title(work, lang), index === 0)}</figure>
+        <div class="selected-project-copy">
+          <div class="card-meta-row"><p class="work-card-meta">${escapeHtml(work.category[lang])}</p><time>${escapeHtml(work.year)}</time></div>
+          <h3>${escapeHtml(title(work, lang))}</h3>
+          ${note ? `<p class="selected-summary">${escapeHtml(note)}</p>` : ""}
+        </div>
       </a>`;
     };
-    selected.innerHTML = `
-      ${selectedCard("indirect-life", 0)}
-      ${selectedCard("unseen", 1)}
-      <div class="selected-pair">
-        ${selectedCard("mikan", 2, true)}
-        ${selectedCard("diary", 3, true)}
-      </div>
-      ${selectedCard("zen", 4)}
-    `;
+    selected.innerHTML = heroSlugs.map(selectedCard).join("");
 
     const groups = [
-      { key: "ANIMATION", slugs: ["diaoji", "mikan"] },
-      { key: "MANGA", slugs: ["diary", "indirect-life"] },
-      { key: "ILLUSTRATION", slugs: ["digital", "zen"] },
-      { key: "PICTURE BOOK", slugs: ["weisheng", "jigong", "nuwa", "unseen"] },
-      { key: "VISUAL DESIGN", slugs: ["baa-2027", "calendar"] }
+      { key: "ANIMATION", label: { zh: "动画", ja: "アニメーション", en: "Animation" }, slugs: ["diaoji", "mikan"] },
+      { key: "MANGA", label: { zh: "漫画", ja: "マンガ", en: "Comics" }, slugs: ["diary", "indirect-life"] },
+      { key: "ILLUSTRATION", label: { zh: "插画", ja: "イラストレーション", en: "Illustration" }, slugs: ["digital", "zen"] },
+      { key: "PICTURE BOOK", label: { zh: "绘本", ja: "絵本", en: "Picture books" }, slugs: ["weisheng", "jigong", "nuwa", "unseen"] },
+      { key: "VISUAL DESIGN", label: { zh: "视觉设计", ja: "ビジュアルデザイン", en: "Visual design" }, slugs: ["baa-2027", "calendar"] }
     ];
-    catalog.innerHTML = groups.map(group => `<section class="catalog-group">
-      <h3 class="catalog-group-title">${group.key}</h3>
-      ${group.slugs.map(slug => {
-        const work = works.find(item => item.slug === slug);
-        return `<a class="catalog-card" href="${workHref(slug)}">
-          <figure>${imageMarkup(work.cover, title(work, lang))}</figure>
-          <div class="catalog-card-copy"><h3>${escapeHtml(title(work, lang))}</h3><time>${work.year}</time></div>
-        </a>`;
-      }).join("")}
-    </section>`).join("");
+    const labels = {
+      zh: { all: "全部", filter: "按类别筛选作品" },
+      ja: { all: "すべて", filter: "作品のカテゴリーで絞り込む" },
+      en: { all: "All", filter: "Filter works by category" }
+    }[lang];
+    catalog.innerHTML = `<div class="catalog-filters" role="group" aria-label="${labels.filter}">
+      <button type="button" data-filter="ALL" aria-pressed="${catalogFilter === "ALL"}">${labels.all}</button>
+      ${groups.map(group => `<button type="button" data-filter="${group.key}" aria-pressed="${catalogFilter === group.key}">${escapeHtml(group.label[lang])}</button>`).join("")}
+    </div><div class="catalog-grid">${groups.flatMap(group => group.slugs.map(slug => {
+      const work = works.find(item => item.slug === slug);
+      return `<a class="catalog-card" data-category="${group.key}" href="${workHref(slug)}">
+        <figure class="art-frame">${imageMarkup(work.cover, title(work, lang))}</figure>
+        <div class="catalog-card-copy">
+          <div class="card-meta-row"><p class="work-card-meta">${escapeHtml(work.category[lang])}</p><time>${escapeHtml(work.year)}</time></div>
+          <h3>${escapeHtml(title(work, lang))}</h3>
+        </div>
+      </a>`;
+    })).join("")}</div>`;
+    function applyCatalogFilter() {
+      catalog.querySelectorAll("[data-filter]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === catalogFilter)));
+      catalog.querySelectorAll("[data-category]").forEach(card => { card.hidden = catalogFilter !== "ALL" && card.dataset.category !== catalogFilter; });
+    }
+    catalog.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+      catalogFilter = button.dataset.filter;
+      applyCatalogFilter();
+    }));
+    applyCatalogFilter();
   }
 
   function galleryItem(src, work, className = "gallery-item") {
@@ -318,7 +324,7 @@
     }
     if (work.layoutType === "mikan") {
       const classes = ["mikan-poster", "mikan-wide", "mikan-study", "mikan-wide"];
-      return `<section class="work-gallery">${work.images.map((src, index) => galleryItem(src, work, classes[index])).join("")}
+      return `<section class="work-gallery gallery-mixed">${work.images.map((src, index) => galleryItem(src, work, classes[index])).join("")}
         <p class="film-bottom"><a class="film-link" href="${work.video}" target="_blank" rel="noopener noreferrer">${homeText[lang].watch} ↗</a></p></section>`;
     }
     if (work.layoutType === "weisheng-editorial") {
@@ -339,7 +345,7 @@
     }
     if (work.layoutType === "calendar") {
       return `<section class="calendar-gallery">
-        ${work.annual.map(item => `<figure class="annual-calendar"><figcaption class="calendar-year">${item.year}</figcaption><button class="art-button" type="button" data-lightbox-src="${asset(item.src)}">${imageMarkup(item.src, `${title(work, lang)} ${item.year}`)}</button></figure>`).join("")}
+        <div class="annual-calendars">${work.annual.map(item => `<figure class="annual-calendar"><figcaption class="calendar-year">${item.year}</figcaption><button class="art-button" type="button" data-lightbox-src="${asset(item.src)}">${imageMarkup(item.src, `${title(work, lang)} ${item.year}`)}</button></figure>`).join("")}</div>
         <h2 class="calendar-2026-title">2026</h2>
         <div class="calendar-months">${work.months2026.map((src, index) => `<figure><figcaption class="calendar-year">${String(index + 1).padStart(2, "0")}</figcaption><button class="art-button" type="button" data-lightbox-src="${asset(src)}">${imageMarkup(src, `${title(work, lang)} 2026-${index + 1}`)}</button></figure>`).join("")}</div>
       </section>`;
