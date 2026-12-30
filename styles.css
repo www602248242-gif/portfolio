@@ -699,3 +699,11 @@ footer { background: var(--paper); color: var(--muted); border-top: 1px solid va
 
 .gallery-circles .gallery-item:nth-child(n) { grid-column: auto; }
 @media (min-width: 821px) { .hero-page-paper { min-height: clamp(480px, 45vw, 650px); } .hero-page-copy { margin-top: auto; } }
+
+/* Avoid isolated final characters and let multi-line display titles read as a balanced headline. */
+.section-heading > p:last-child:not(.section-index) { max-width: 26rem; text-wrap: pretty; }
+.work-titles h1 { text-wrap: balance; }
+.work-description, .selected-summary, .hero-intro { text-wrap: pretty; }
+@media (min-width: 821px) {
+  .work-titles h1 { font-size: clamp(2.25rem, 3.85vw, 4.1rem); }
+}
